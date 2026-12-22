@@ -1,6 +1,6 @@
 // KS System Service Worker — basal offline cache.
 // VIGTIG: Bump CACHE_VERSION ved hver release for at tvinge ny cache.
-const CACHE_VERSION = 'ks-v4';
+const CACHE_VERSION = 'ks-v5';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -25,7 +25,8 @@ const APP_SHELL = [
   './js/account.js',
   './js/app.js',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png'
 ];
 
 // CDN-ressourcer vi gerne vil cache når de er hentet (runtime cache).

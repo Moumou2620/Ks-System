@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="KS System">
 <meta name="theme-color" content="#1a1f2e">
 <meta name="description" content="KS System — Kvalitetssikring til byggeprojekter">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="./manifest.json">
 
 <!-- iOS app icon -->
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
 
@@ -136,10 +136,10 @@
         <button class="m-btn on" id="mAdd" onclick="setMode('add')">➕ Tilføj</button>
         <button class="m-btn" id="mSel" onclick="setMode('select')">👆 Vælg</button>
         <div style="flex:1"></div>
-        <button class="btn btn-g btn-sm" onclick="zOut()" aria-label="Zoom ud">− Mindre</button>
+        <button class="btn btn-g btn-sm" onclick="zOut()" aria-label="Zoom ud">−<span class="lbl"> Mindre</span></button>
         <span class="z-lbl" id="zLbl">100%</span>
-        <button class="btn btn-g btn-sm" onclick="zIn()" aria-label="Zoom ind">+ Større</button>
-        <button class="btn btn-g btn-sm" onclick="zRst()">Hel tegning</button>
+        <button class="btn btn-g btn-sm" onclick="zIn()" aria-label="Zoom ind">+<span class="lbl"> Større</span></button>
+        <button class="btn btn-g btn-sm" onclick="zRst()" aria-label="Vis hele tegningen">Hel<span class="lbl"> tegning</span></button>
       </div>
       <div class="c-wrap" id="cWrap">
         <div class="e-state" id="eState"><div class="e-icon">📄</div><div class="e-title">Ingen tegning uploadet</div><div class="e-sub">Upload en PDF eller et billede.</div><button class="btn btn-p" onclick="document.getElementById('fUp').click()">📐 Upload Tegning</button></div>
@@ -201,7 +201,7 @@
       <div class="chat-list" id="chatList"><div style="padding:16px;text-align:center;color:var(--text-dim);font-size:calc(13px*var(--fs))"><div class="spinner" style="margin:0 auto 8px"></div>Indlæser...</div></div>
     </div>
     <div class="chat-area" id="chatArea">
-      <div class="no-chat"><div style="font-size:48px;opacity:.2">💬</div><div style="font-size:calc(13px*var(--fs))">Vælg en samtale til venstre</div></div>
+      <div class="no-chat"><div style="font-size:48px;opacity:.2">💬</div><div style="font-size:calc(13px*var(--fs))">Vælg en samtale</div></div>
     </div>
   </div>
 </div>
