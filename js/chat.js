@@ -197,21 +197,21 @@ async function sendMsg(){
   const imgs=[...cPendImgs];cPendImgs=[];rdImgPrev();
   if(actCT==='project'){
     if(txt){
-      const {data}=await sb.from('project_messages').insert({project_id:actCId,sender_id:CU.id,message:txt}).select().single();
-      if(data)appMsg(data,false);
+      const r=await sb.from('project_messages').insert({project_id:actCId,sender_id:CU.id,message:txt}).select().single();
+      if(gemt(r,'Beskeden blev ikke sendt.'))appMsg(r.data,false);
     }
     for(const img of imgs){
-      const {data}=await sb.from('project_messages').insert({project_id:actCId,sender_id:CU.id,message:'',image_url:img}).select().single();
-      if(data)appMsg(data,false);
+      const r=await sb.from('project_messages').insert({project_id:actCId,sender_id:CU.id,message:'',image_url:img}).select().single();
+      if(gemt(r,'Beskeden blev ikke sendt.'))appMsg(r.data,false);
     }
   }else if(actCT==='direct'){
     if(txt){
-      const {data}=await sb.from('direct_messages').insert({sender_id:CU.id,receiver_id:actCId,message:txt}).select().single();
-      if(data)appMsg(data,true);
+      const r=await sb.from('direct_messages').insert({sender_id:CU.id,receiver_id:actCId,message:txt}).select().single();
+      if(gemt(r,'Beskeden blev ikke sendt.'))appMsg(r.data,true);
     }
     for(const img of imgs){
-      const {data}=await sb.from('direct_messages').insert({sender_id:CU.id,receiver_id:actCId,message:'',image_url:img}).select().single();
-      if(data)appMsg(data,true);
+      const r=await sb.from('direct_messages').insert({sender_id:CU.id,receiver_id:actCId,message:'',image_url:img}).select().single();
+      if(gemt(r,'Beskeden blev ikke sendt.'))appMsg(r.data,true);
     }
   }
   bChatList();

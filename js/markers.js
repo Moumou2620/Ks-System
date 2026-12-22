@@ -116,7 +116,7 @@ async function saveMrk(){
         const ok=can('edit_any')||(can('edit_own')&&m.created_by===CU.id);
         if(!ok){alert('Du kan kun redigere egne punkter.');btn.disabled=false;btn.textContent='Gem punkt';return;}
         const upd={fag:A.sF,status:A.sS,title:tit,note:document.getElementById('mDes').value,photos:A.mPh,updated_at:new Date().toISOString(),updated_by:CU.id};
-        await sb.from('markers').update(upd).eq('id',A.eMId);
+        if(!gemt(await sb.from('markers').update(upd).eq('id',A.eMId).select('id'),'Punktet blev ikke gemt.')){btn.disabled=false;btn.textContent='Gem punkt';return;}
         Object.assign(m,upd);
       }
     }else{
@@ -137,7 +137,7 @@ async function saveMrk(){
 async function godkend(id){
   if(!can('approve')){alert('Kun admin kan godkende.');return;}
   const upd={godkendt:true,godkendt_af:CU.display_name,godkendt_dato:tod(),status:'godkendt'};
-  await sb.from('markers').update(upd).eq('id',id);
+  if(!gemt(await sb.from('markers').update(upd).eq('id',id).select('id'),'Ændringen blev ikke gemt.'))return;
   const m=CMkrs.find(m=>m.id===id);if(m)Object.assign(m,upd);
   rdDots();rdML();bFagF();bStF();bStB();bPgT();openInfo(id);
 }
@@ -145,7 +145,7 @@ async function godkend(id){
 async function afvis(id){
   if(!can('approve'))return;
   const upd={godkendt:false,godkendt_af:null,godkendt_dato:null};
-  await sb.from('markers').update(upd).eq('id',id);
+  if(!gemt(await sb.from('markers').update(upd).eq('id',id).select('id'),'Ændringen blev ikke gemt.'))return;
   const m=CMkrs.find(m=>m.id===id);if(m)Object.assign(m,upd);
   rdDots();rdML();openInfo(id);
 }
@@ -215,7 +215,7 @@ function editMrk(id){
 async function delMrk(id){
   if(!can('delete')){alert('Kun admin kan slette.');return;}
   if(!confirm('Slet punkt?'))return;
-  await sb.from('markers').delete().eq('id',id);
+  if(!gemt(await sb.from('markers').delete().eq('id',id).select('id'),'Punktet blev ikke slettet.'))return;
   CMkrs=CMkrs.filter(m=>m.id!==id);A.sM=null;
   closeInfo();rdDots();rdML();bFagF();bStF();bStB();bPgT();
 }

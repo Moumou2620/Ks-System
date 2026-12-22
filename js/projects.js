@@ -68,7 +68,7 @@ async function savePM(){
 
 async function delP(pid){
   if(!confirm('Slet projektet og alle punkter?'))return;
-  await sb.from('projects').delete().eq('id',pid);
+  gemt(await sb.from('projects').delete().eq('id',pid).select('id'),'Projektet blev ikke slettet.');
   loadProjs();
 }
 
@@ -100,9 +100,9 @@ async function saveAcc(){
     const chk=document.getElementById('ac_'+u.id)?.checked;
     const role=document.getElementById('acr_'+u.id)?.value;
     if(chk&&role){
-      await sb.from('project_access').upsert({project_id:_aPid,user_id:u.id,role});
+      if(!gemt(await sb.from('project_access').upsert({project_id:_aPid,user_id:u.id,role}).select(),'Adgangen for '+u.display_name+' blev ikke gemt.'))return;
     }else{
-      await sb.from('project_access').delete().eq('project_id',_aPid).eq('user_id',u.id);
+      if(!gemt({error:(await sb.from('project_access').delete().eq('project_id',_aPid).eq('user_id',u.id)).error},'Adgangen for '+u.display_name+' blev ikke fjernet.'))return;
     }
   }
   closeAcc();loadProjs();
@@ -136,7 +136,7 @@ async function openProj(pid){
   A.tP=CMkrs.length?Math.max(...CMkrs.map(m=>m.page_num||1)):0;
   A.cP=1;A.zoom=1;A.sM=null;A.fM='all';A.fV='all';A.pdfd=null;
   updAppBar();bFagG();bStG();bFagF();bStF();bStB();setMode('add');bPgT();rdDots();rdML();
-  if(CP.plan_data||CP.plan_url)loadPlan();
+  hentPlan(CP);
   updMsgBadge();
 }
 

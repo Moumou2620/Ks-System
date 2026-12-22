@@ -305,7 +305,7 @@ async function renderProjects(){
 
 async function delProjFromAdmin(pid,navn){
   if(!confirm(`Slet "${navn}" og alle dets punkter?`))return;
-  await sb.from('projects').delete().eq('id',pid);
+  gemt(await sb.from('projects').delete().eq('id',pid).select('id'),'Projektet blev ikke slettet.');
   renderProjects();
 }
 

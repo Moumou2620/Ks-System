@@ -22,6 +22,13 @@ const ini=n=>(n||'?').split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0
 let CPR=null;
 const can=p=>CPR?(PERMS[CPR]||[]).includes(p):false;
 
+// Siger til, hvis noget ikke blev gemt. Tilføj .select() til kald, så 0 ændrede rækker (ingen adgang) også opdages.
+function gemt(res,hvad){
+  if(!res.error&&!(Array.isArray(res.data)&&!res.data.length))return true;
+  alert(hvad+'\n\n'+(res.error?res.error.message:'Du har ikke adgang til at ændre det.'));
+  return false;
+}
+
 // ── LAZY LOAD LIBS ──
 let _pdfjs=null,_jspdf=null;
 async function getPdfjs(){

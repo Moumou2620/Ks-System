@@ -2,15 +2,48 @@
 async function loadFile(e){
   if(!can('upload'))return;
   const file=e.target.files[0];if(!file)return;
-  showLoad('Uploader...');
+  const p=CP,for_={plan_data:p.plan_data,plan_type:p.plan_type};
+  const ikke='Tegningen blev IKKE gemt. ';
+  let ok=false;
   try{
+    showLoad('Åbner tegningen...');
     const b64=await rdDU(file);
-    const isPdf=file.type==='application/pdf';
-    await sb.from('projects').update({plan_data:b64,plan_type:isPdf?'pdf':'image'}).eq('id',CP.id);
-    CP.plan_data=b64;CP.plan_type=isPdf?'pdf':'image';
-    await loadPlan();
-  }catch(err){showEmpty('Fejl: '+err.message);}
+    const d={name:file.name||'Tegning',plan_data:b64,plan_type:file.type==='application/pdf'?'pdf':'image'};
+    // Vis den først, så en fil der ikke kan læses aldrig erstatter en god tegning
+    p.plan_data=b64;p.plan_type=d.plan_type;
+    let kanVises=true;
+    try{await loadPlan();}catch(err){kanVises=false;alert(ikke+'Filen kan ikke læses. Brug en PDF, JPG eller PNG.');}
+    if(kanVises){
+      showLoad('Gemmer tegningen...');
+      // Projektet har én tegning: erstat den, hvis den findes
+      const old=await sb.from('drawings').select('id').eq('project_id',p.id).order('created_at',{ascending:false}).limit(1);
+      if(old.error)throw old.error;
+      const res=old.data.length
+        ? await sb.from('drawings').update(d).eq('id',old.data[0].id).select('id')
+        : await sb.from('drawings').insert({project_id:p.id,...d}).select('id');
+      ok=gemt(res,ikke+'Prøv igen, eller brug en mindre fil.');
+    }
+  }catch(err){alert(ikke+'Prøv igen, eller brug en mindre fil.\n\n'+err.message);}
   e.target.value='';
+  if(!ok)Object.assign(p,for_);
+  if(CP!==p)return;
+  if(ok)showCv();
+  else if(p.plan_data)await visPlan();
+  else{A.pdfd=null;A.tP=0;bPgT();showEmpty();}
+}
+
+// Hent projektets gemte tegning
+async function hentPlan(p){
+  showLoad('Henter tegningen...');
+  const {data,error}=await sb.from('drawings').select('plan_data,plan_type').eq('project_id',p.id).order('created_at',{ascending:false}).limit(1);
+  if(CP!==p)return;
+  if(error){showEmpty('Tegningen kunne ikke hentes. Luk projektet, og åbn det igen.');return;}
+  if(data&&data[0]&&data[0].plan_data){p.plan_data=data[0].plan_data;p.plan_type=data[0].plan_type;await visPlan();}
+  else showEmpty();
+}
+
+async function visPlan(){
+  try{await loadPlan();}catch(err){showEmpty('Tegningen kunne ikke vises. Brug en PDF, JPG eller PNG.');}
 }
 
 async function loadPlan(){
@@ -31,7 +64,7 @@ async function loadPlan(){
     A.tP=A.pdfd.numPages;A.cP=1;
     bPgT();await rdPdf(1);
   }else{
-    A.tP=1;A.cP=1;bPgT();await rdImgS(src);
+    A.pdfd=null;A.tP=1;A.cP=1;bPgT();await rdImgS(src);
   }
   rdDots();
 }
@@ -43,8 +76,10 @@ function showLoad(t){
   document.getElementById('loadTxt').textContent=t||'Indlæser...';
 }
 function showEmpty(m){
-  document.getElementById('eState').style.display='flex';
-  if(m)document.getElementById('eState').querySelector('.e-sub').textContent=m;
+  const e=document.getElementById('eState'),up=can('upload');
+  e.style.display='flex';
+  e.querySelector('.e-sub').textContent=m||(up?'Upload en PDF eller et billede.':'En admin skal lægge tegningen ind.');
+  e.querySelector('.btn').style.display=up?'':'none';
   document.getElementById('planCont').style.display='none';
   document.getElementById('loadBox').style.display='none';
 }
@@ -91,8 +126,8 @@ function closeRen(){document.getElementById('renModal').classList.remove('open')
 async function saveRen(){
   const v=document.getElementById('renInp').value.trim();
   if(v){
+    if(!gemt(await sb.from('page_names').upsert({project_id:CP.id,page_num:A.rPg,name:v}).select(),'Navnet blev ikke gemt.'))return;
     CPgN[A.rPg]=v;
-    await sb.from('page_names').upsert({project_id:CP.id,page_num:A.rPg,name:v});
   }else{
     delete CPgN[A.rPg];
     await sb.from('page_names').delete().eq('project_id',CP.id).eq('page_num',A.rPg);
@@ -122,8 +157,9 @@ async function rdPdf(pn){
 }
 
 async function rdImgS(src){
-  return new Promise(res=>{
+  return new Promise((res,rej)=>{
     const img=new Image();img.crossOrigin='anonymous';
+    img.onerror=()=>rej(new Error('Billedet kan ikke læses'));
     img.onload=()=>{
       const mw=document.getElementById('cWrap').clientWidth-60;
       const base=Math.min(mw/img.width,1);
