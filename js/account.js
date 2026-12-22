@@ -47,7 +47,7 @@ async function doResetPassword(){
   msg.className='lc-msg ok show';
   setTimeout(async()=>{
     const {data:{session}}=await sb.auth.getSession();
-    if(session){await loadProf(session.user);showDash();}
+    if(session){if(await loadProf(session.user))showDash();}
     else{showScr('sLogin');}
   },1200);
 }

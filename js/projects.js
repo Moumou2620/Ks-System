@@ -57,7 +57,7 @@ async function savePM(){
     d.created_by=CU.id;
     const {data,error}=await sb.from('projects').insert(d).select().single();
     if(error){alert('Fejl: '+error.message);return;}
-    await sb.from('project_access').insert({project_id:data.id,user_id:CU.id,role:'admin'});
+    // Databasen giver selv opretteren adgang som admin på projektet
   }else{
     const {error}=await sb.from('projects').update(d).eq('id',_pId);
     if(error){alert('Fejl: '+error.message);return;}
@@ -88,6 +88,7 @@ async function openAcc(pid){
         const cur=am[u.id]||'';const chk=!!cur;
         return `<div class="acc-item"><input type="checkbox" id="ac_${u.id}" ${chk?'checked':''} onchange="updAcc('${u.id}')"><label for="ac_${u.id}" style="font-size:calc(13px*var(--fs));cursor:pointer;flex:1">${u.display_name}</label><select class="acc-rsel" id="acr_${u.id}" ${!chk?'disabled':''}><option value="bruger" ${cur==='bruger'?'selected':''}>Bruger</option><option value="gaest" ${cur==='gaest'?'selected':''}>Gæst</option>${CU.owner||cur==='admin'?`<option value="admin" ${cur==='admin'?'selected':''}>Admin</option>`:''}</select></div>`;
       }).join('');
+  document.getElementById('accInv').style.display=CU.owner?'':'none';
   document.getElementById('accModal').classList.add('open');
 }
 

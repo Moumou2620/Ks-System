@@ -3,6 +3,9 @@ let aMode='login';
 
 function switchTab(m){
   aMode=m;
+  document.getElementById('lTabs').style.display=_invKode?'':'none';
+  document.getElementById('nyBruger').style.display=_invKode?'none':'';
+  document.getElementById('forgotLink').style.display=m==='login'?'':'none';
   document.getElementById('tabLogin').classList.toggle('active',m==='login');
   document.getElementById('tabReg').classList.toggle('active',m==='register');
   document.getElementById('loginFields').style.display=m==='login'?'block':'none';
@@ -30,22 +33,23 @@ async function doAuth(){
         showLMsg(error.message==='Invalid login credentials'?'Forkert email eller adgangskode':error.message);
         btn.disabled=false;btn.textContent='Log ind';return;
       }
-      await loadProf(data.user);
+      const ok=await loadProf(data.user);
       btn.disabled=false;btn.textContent='Log ind';
-      showDash();
+      if(ok)showDash();
     }else{
       const nm=document.getElementById('rName').value.trim();
       const em=document.getElementById('rEmail').value.trim();
       const pw=document.getElementById('rPass').value;
       if(!nm||!em||!pw){showLMsg('Udfyld alle felter.');btn.disabled=false;btn.textContent='Opret konto';return;}
       if(pw.length<6){showLMsg('Kode skal være mindst 6 tegn.');btn.disabled=false;btn.textContent='Opret konto';return;}
-      const {data,error}=await sb.auth.signUp({email:em,password:pw});
-      if(error){showLMsg(error.message);btn.disabled=false;btn.textContent='Opret konto';return;}
-      await sb.from('profiles').upsert({id:data.user.id,display_name:nm,role:'bruger'});
-      CU={id:data.user.id,email:em,display_name:nm,role:'bruger'};
-      btn.disabled=false;btn.textContent='Opret konto';
-      showLMsg('Konto oprettet! ✓','ok');
-      setTimeout(()=>showDash(),800);
+      if(!_invKode){showLMsg('Du skal bruge det link, du har fået i din invitation.');btn.disabled=false;btn.textContent='Opret konto';return;}
+      const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{navn:nm,invitation:_invKode}}});
+      if(error){showLMsg(/database error/i.test(error.message)?'Invitationen er brugt eller udløbet. Bed om en ny.':/already/i.test(error.message)?'Du har allerede en konto. Tryk på "Log ind".':error.message);btn.disabled=false;btn.textContent='Opret konto';return;}
+      _invKode=null;history.replaceState(null,'',location.pathname);
+      const ok=await loadProf(data.user);
+      btn.disabled=false;
+      switchTab('login');
+      if(ok)showDash();
     }
   }catch(e){
     showLMsg('Fejl: '+e.message);
@@ -54,15 +58,18 @@ async function doAuth(){
 }
 
 async function loadProf(user){
-  const {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
+  const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
   if(data){
     CU={id:user.id,email:user.email,display_name:data.display_name||user.email,role:data.role||'bruger'};
   }else{
-    const r='bruger'; // nye konti er altid Bruger — kun ejeren kan give andre roller
-    await sb.from('profiles').insert({id:user.id,display_name:user.email,role:r});
-    CU={id:user.id,email:user.email,display_name:user.email,role:r};
+    // Profilen laves af invitationen. Mangler den, er brugeren fjernet (PGRST116 = ingen række)
+    if(error&&error.code!=='PGRST116'){showScr('sLogin');showLMsg('Kunne ikke hente din konto. Tjek dit internet, og prøv igen.');return false;}
+    await sb.auth.signOut();
+    showScr('sLogin');showLMsg('Din adgang er fjernet. Spørg den, der står for KS-systemet.');
+    return false;
   }
   await chkOwner();
+  return true;
 }
 
 // Ejeren er den eneste der kan ændre roller. Reglen håndhæves i databasen (er_ejer);

@@ -123,6 +123,8 @@ async function renderUsers(){
   c.innerHTML=`
     <div class="admin-h1">Brugere</div>
     <div class="admin-h1-sub">${(profs||[]).length} brugere registreret · klik på en bruger for detaljer</div>
+    ${CU.owner?'<button class="btn btn-p" style="margin:4px 0 16px" onclick="openInv()">✉️ Invitér på mail</button>':''}
+    <div id="invListe" style="margin-bottom:20px"></div>
 
     <div class="data-card">
       <table class="data-table tb-kort">
@@ -162,9 +164,10 @@ async function renderUsers(){
     </div>
 
     <div style="margin-top:20px;padding:14px 16px;background:var(--accent-soft);border:1px solid var(--accent-border);border-radius:var(--r-md);font-size:calc(13px*var(--fs));color:var(--text-2);line-height:1.6">
-      💡 <strong>Invitér nye brugere:</strong> Del linket til KS System og bed dem klikke <strong>"Opret konto"</strong>. Nye konti får automatisk rollen "Bruger". Når du vil give dem adgang til specifikke projekter, gå til <strong>Projekter-fanen</strong> og klik <strong>"Adgang"</strong> ved projektet.
+      💡 <strong>Sådan virker det:</strong> Tryk på <strong>"Invitér på mail"</strong>, og send linket. Personen vælger selv navn og kode og bliver Bruger. En bruger kan lave sine egne projekter og ser ellers kun dem, du deler. Du kan se alle projekter.
     </div>
   `;
+  rdInvListe();
 }
 
 async function openUserDetail(uid){

@@ -52,14 +52,15 @@ async function initApp(){
 
   // Session check
   const {data:{session}}=await sb.auth.getSession();
-  if(session){
-    await loadProf(session.user);
-    showDash();
+  if(await tjekInvitation()){
+    // inviteret: login-siden viser nu felterne til en ny konto
+  }else if(session){
+    if(await loadProf(session.user))showDash();
   }else{
     showScr('sLogin');
   }
   sb.auth.onAuthStateChange(async(ev,s)=>{
-    if(ev==='SIGNED_IN'&&s){await loadProf(s.user);showDash();}
+    if(ev==='SIGNED_IN'&&s){if(await loadProf(s.user))showDash();}
     else if(ev==='SIGNED_OUT'){showScr('sLogin');}
   });
   if('Notification' in window&&Notification.permission==='default'){
