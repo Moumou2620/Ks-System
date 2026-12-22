@@ -1,6 +1,6 @@
 // KS System Service Worker — basal offline cache.
 // VIGTIG: Bump CACHE_VERSION ved hver release for at tvinge ny cache.
-const CACHE_VERSION = 'ks-v5';
+const CACHE_VERSION = 'ks-v6';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -22,6 +22,7 @@ const APP_SHELL = [
   './js/chat.js',
   './js/report.js',
   './js/admin.js',
+  './js/invite.js',
   './js/account.js',
   './js/app.js',
   './icons/icon-192.png',
