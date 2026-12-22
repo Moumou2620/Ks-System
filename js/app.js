@@ -13,15 +13,26 @@ function closeDrawer(){
   if(bd)bd.classList.remove('open');
 }
 
-// Luk drawer når man vælger en fag/status filter på mobil
-function _wrapSbTab(){
-  const orig=window.sbTab;
-  if(!orig)return;
-  window.sbTab=function(t){orig(t);if(window.innerWidth<=768)closeDrawer();};
+// Luk menuen på mobil, når man har valgt et fag, en status eller et punkt (ikke når man skifter faneblad)
+function initMobil(){
+  document.getElementById('sideBar')?.addEventListener('click',e=>{
+    if(erMobil()&&e.target.closest('.fi,.mc'))closeDrawer();
+  });
+  // Tilpas tegningen, når telefonen vendes
+  let w=window.innerWidth,t;
+  window.addEventListener('resize',()=>{
+    clearTimeout(t);
+    t=setTimeout(()=>{
+      if(window.innerWidth===w)return;
+      w=window.innerWidth;
+      if(CP&&CP.plan_data&&document.getElementById('sApp').classList.contains('active'))apZ();
+    },250);
+  });
 }
 
 // ── INIT ──
 async function initApp(){
+  initMobil();
   // Wire up keyboard listeners
   const lPass=document.getElementById('lPass');
   const lEmail=document.getElementById('lEmail');

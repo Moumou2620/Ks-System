@@ -1,5 +1,6 @@
 // ── CHAT ──
 async function goChat(){
+  lukSamtale();
   showScr('sChat');
   const av=document.getElementById('chatAv');
   av.textContent=ini(CU.display_name);
@@ -86,15 +87,24 @@ async function bChatList(){
   list.innerHTML=html;
 }
 
+// På mobil vises enten listen eller én samtale
+function lukSamtale(){
+  actCT=null;actCId=null;
+  document.getElementById('sChat').classList.remove('i-samtale');
+  document.getElementById('chatArea').innerHTML='<div class="no-chat"><div style="font-size:48px;opacity:.2">💬</div><div style="font-size:calc(13px*var(--fs))">Vælg en samtale</div></div>';
+  document.querySelectorAll('.chat-item.on').forEach(e=>e.classList.remove('on'));
+}
+
 function rdChatHdr(avTxt,avBg,name,sub){
+  document.getElementById('sChat').classList.add('i-samtale');
   document.getElementById('chatArea').innerHTML=`
-    <div class="chat-hdr"><div class="chat-hdr-av" style="background:${avBg}">${avTxt}</div><div><div class="chat-hdr-name">${name}</div><div class="chat-hdr-sub">${sub}</div></div></div>
+    <div class="chat-hdr"><button class="btn btn-g chat-back" onclick="lukSamtale()">← Samtaler</button><div class="chat-hdr-av" style="background:${avBg}">${avTxt}</div><div><div class="chat-hdr-name">${name}</div><div class="chat-hdr-sub">${sub}</div></div></div>
     <div class="chat-msgs" id="chatMsgs"></div>
     <div class="img-preview-bar" id="imgPrev" style="display:none"></div>
     <div class="chat-inp-area">
       <button class="chat-img-btn" onclick="document.getElementById('chatImgIn').click()" title="Send billede">📷</button>
       <textarea class="chat-inp" id="chatInp" placeholder="Skriv en besked..." rows="1" onkeydown="onChatKey(event)"></textarea>
-      <button class="chat-send" onclick="sendMsg()">➤</button>
+      <button class="chat-send" onclick="sendMsg()" aria-label="Send besked">➤</button>
     </div>`;
 }
 
@@ -170,13 +180,10 @@ function msgHTML(m,isDM){
 
 function onChatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
 
-function onChatImg(e){
-  Array.from(e.target.files).forEach(f=>{
-    const r=new FileReader();
-    r.onload=ev=>{cPendImgs.push(ev.target.result);rdImgPrev();};
-    r.readAsDataURL(f);
-  });
+async function onChatImg(e){
+  const fs=Array.from(e.target.files),liste=cPendImgs;
   e.target.value='';
+  for(const f of fs){liste.push(await rdFoto(f));if(cPendImgs===liste)rdImgPrev();}
 }
 
 function rdImgPrev(){

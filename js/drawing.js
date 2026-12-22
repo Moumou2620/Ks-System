@@ -145,11 +145,11 @@ async function rdPdf(pn){
   if(!A.pdfd)return;
   A.pgR=true;
   const pg=await A.pdfd.getPage(pn);
-  const mw=document.getElementById('cWrap').clientWidth-60;
+  const mw=document.getElementById('cWrap').clientWidth-(erMobil()?24:60);
   const vp0=pg.getViewport({scale:1});
-  const vp=pg.getViewport({scale:Math.min(mw/vp0.width,2)*A.zoom});
+  const sc=Math.min(mw/vp0.width,2)*A.zoom;
   const cv=document.getElementById('planCv');
-  cv.width=vp.width;cv.height=vp.height;
+  const vp=pg.getViewport({scale:sc*setCv(cv,vp0.width*sc,vp0.height*sc)});
   const ctx=cv.getContext('2d');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
   await pg.render({canvasContext:ctx,viewport:vp}).promise;
@@ -161,10 +161,10 @@ async function rdImgS(src){
     const img=new Image();img.crossOrigin='anonymous';
     img.onerror=()=>rej(new Error('Billedet kan ikke læses'));
     img.onload=()=>{
-      const mw=document.getElementById('cWrap').clientWidth-60;
+      const mw=document.getElementById('cWrap').clientWidth-(erMobil()?24:60);
       const base=Math.min(mw/img.width,1);
       const cv=document.getElementById('planCv');
-      cv.width=img.width*base*A.zoom;cv.height=img.height*base*A.zoom;
+      setCv(cv,img.width*base*A.zoom,img.height*base*A.zoom);
       cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
       showCv();res();
     };
@@ -172,8 +172,8 @@ async function rdImgS(src){
   });
 }
 
-async function zIn(){A.zoom=Math.min(4,A.zoom+.25);await apZ();}
-async function zOut(){A.zoom=Math.max(.25,A.zoom-.25);await apZ();}
+async function zIn(){A.zoom=Math.min(erMobil()?6:4,A.zoom+(erMobil()?.5:.25));await apZ();}
+async function zOut(){A.zoom=Math.max(erMobil()?1:.25,A.zoom-(erMobil()?.5:.25));await apZ();}
 async function zRst(){A.zoom=1;await apZ();}
 
 async function apZ(){

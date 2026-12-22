@@ -125,7 +125,7 @@ async function renderUsers(){
     <div class="admin-h1-sub">${(profs||[]).length} brugere registreret · klik på en bruger for detaljer</div>
 
     <div class="data-card">
-      <table class="data-table">
+      <table class="data-table tb-kort">
         <thead><tr>
           <th>Bruger</th>
           <th>Rolle</th>
@@ -265,7 +265,7 @@ async function renderProjects(){
     <div class="admin-h1-sub">${(projs||[]).length} projekt${(projs||[]).length===1?'':'er'} i systemet</div>
 
     <div class="data-card">
-      <table class="data-table">
+      <table class="data-table tb-kort">
         <thead><tr>
           <th>Projekt</th>
           <th>Punkter</th>

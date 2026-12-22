@@ -76,7 +76,8 @@ function handleClick(e){
   document.getElementById('mPhG').innerHTML='';
   document.getElementById('mMT').textContent='Tilføj punkt';
   document.getElementById('mModal').classList.add('open');
-  setTimeout(()=>document.getElementById('mTit').focus(),100);
+  document.querySelector('#mModal .modal').scrollTop=0;
+  if(!erTouch())setTimeout(()=>document.getElementById('mTit').focus(),100); // på telefon ville tastaturet dække fag og status
 }
 
 function closeMM(){
@@ -87,12 +88,9 @@ function closeMM(){
 function pickPh(){
   const i=document.createElement('input');
   i.type='file';i.accept='image/*';i.multiple=true;
-  i.onchange=e=>{
-    Array.from(e.target.files).forEach(f=>{
-      const r=new FileReader();
-      r.onload=ev=>{A.mPh.push(ev.target.result);rdMPh();};
-      r.readAsDataURL(f);
-    });
+  i.onchange=async e=>{
+    const liste=A.mPh; // fotos hører til det punkt, der var åbent, da de blev valgt
+    for(const f of Array.from(e.target.files)){liste.push(await rdFoto(f));if(A.mPh===liste)rdMPh();}
   };
   i.click();
 }

@@ -17,6 +17,17 @@ const avc=s=>{
 };
 const ini=n=>(n||'?').split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'?';
 
+const erMobil=()=>window.innerWidth<=768||window.innerHeight<=500;
+const erTouch=()=>window.matchMedia('(pointer:coarse)').matches;
+
+// Lærred i skærmens fulde opløsning, så tegningen er skarp på telefoner. Returnerer pixels pr. punkt.
+function setCv(cv,w,h){
+  const r=Math.max(1,Math.min(window.devicePixelRatio||1,3,Math.sqrt(12e6/(w*h)),8000/Math.max(w,h)));
+  cv.width=Math.round(w*r);cv.height=Math.round(h*r);
+  cv.style.width=w+'px';cv.style.height=h+'px';
+  return cv.width/w;
+}
+
 // ── PERMISSION CHECK ──
 // CPR (current project role) sættes når et projekt åbnes
 let CPR=null;
@@ -56,6 +67,20 @@ function rdDU(f){
     const r=new FileReader();r.onload=ev=>res(ev.target.result);r.onerror=rej;
     r.readAsDataURL(f);
   });
+}
+
+// Fotos fra telefonen fylder meget: gem dem i højst 1600 punkter, så de er hurtige på mobilnet
+async function rdFoto(f){
+  const src=await rdDU(f);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});
+    const k=Math.min(1,1600/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    const ud=c.toDataURL('image/jpeg',.82);
+    return ud.length<src.length?ud:src;
+  }catch(e){return src;}
 }
 
 // ── TOOLTIP ──
