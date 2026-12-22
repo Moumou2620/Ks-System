@@ -1715,7 +1715,7 @@ input[type="file"] { display: none; }
    MOBILE
    ============================================================ */
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 500px) {
   .topbar { padding: 10px 14px; }
   .dash-body { padding: 24px 16px 100px; }
   .dash-title { font-size: calc(24px*var(--fs)); }
@@ -2013,7 +2013,7 @@ input[type="file"] { display: none; }
 .u-chip.clickable { cursor: pointer; transition: all var(--t-fast); }
 .u-chip.clickable:hover { border-color: var(--accent-border); background: var(--accent-soft); }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 500px) {
   .admin-sidebar { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; overflow-x: auto; padding: 8px; }
   .admin-nav-item { flex-shrink: 0; padding: 8px 12px; }
   .admin-layout { flex-direction: column; }
@@ -2171,7 +2171,102 @@ html[data-font="ordblind"] { font-size-adjust: 0.5; }
 
 .ip-f { flex-wrap: wrap; }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 500px) {
   #sApp .st-bar { flex-wrap: nowrap; padding: 14px 14px 14px 84px; min-height: 80px; align-items: center; }
   #sApp:has(.info-panel.open) .mobile-menu-btn { display: none; }
+}
+
+/* ============================================================
+   MOBIL — store knapper, læsbare felter og én ting ad gangen
+   ============================================================ */
+
+/* Hele tegningen kan nås, også når den er zoomet ind */
+.c-wrap { justify-content: flex-start; }
+.c-wrap > * { margin-inline: auto; flex-shrink: 0; }
+#planCv { max-width: none; }
+.chat-back { display: none; }
+.acc-item label { min-width: 0; overflow-wrap: anywhere; }
+.chat-item-name { overflow-wrap: anywhere; }
+
+@media (max-width: 768px), (max-height: 500px) {
+  /* iPhone zoomer ind på felter med tekst under 16px */
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: max(16px, calc(14px*var(--fs))) !important; }
+
+  /* Mindst 44px til fingre */
+  .btn, .btn-sm, .btn-xs, .m-btn, .lc-tab, .all-btn, .rsel, .acc-rsel { min-height: 44px; }
+  .btn-xs { padding: 6px 12px; }
+  .all-btn { min-width: 44px; padding: 4px 12px; }
+  .mx, .ip-x { width: 44px; height: 44px; flex-shrink: 0; margin: -8px -10px -8px 0; }
+  #forgotLink a { display: inline-block; padding: 12px; }
+  .acc-item input { width: 24px; height: 24px; flex-shrink: 0; }
+  .acc-item { min-height: 60px; }
+  .msg-time .spk { min-height: 44px; padding: 0 8px; white-space: nowrap; }
+  .ren-btn { opacity: 1; min-width: 44px; justify-content: center; }
+  .ptab { min-height: 44px; }
+
+  /* Hold indholdet inden for skærmen på telefoner med hak og hjemmestreg */
+  #sApp, #sAdmin, #sChat { height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .info-panel { top: env(safe-area-inset-top); width: 100%; max-width: none; }
+  .ip-f, .mfoot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .mobile-menu-btn { bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .modal { max-height: calc(94dvh - env(safe-area-inset-top)); }
+  .mfoot { position: sticky; bottom: 0; z-index: 2; }
+
+  /* Min konto (navn og adgangskode) skal også kunne nås på mobil */
+  .tb-r .u-chip.clickable { display: flex; min-height: 44px; }
+  .tb-r .u-chip.clickable .r-pill { display: none; }
+  #sDash .tb-r { margin-left: 0; }
+
+  /* På et projekt: kun det, man bruger på pladsen. Læsning og Log ud ligger på forsiden */
+  #sApp .tb-r { width: 100%; margin-left: 0; }
+  #sApp .tb-r > .btn { flex: 1 1 auto; justify-content: center; padding: 8px; }
+  #sApp .tb-r > [onclick="openRead()"], #sApp .tb-r > [onclick="doLogout()"] { display: none; }
+  #sApp .logo::before { content: '← '; letter-spacing: 0; }
+  #sApp .logo { padding: 10px 6px; }
+  #sApp .proj-btn { flex: 1; min-width: 0; max-width: none; }
+  .f-list, .m-list { padding-bottom: 90px; }
+  .c-toolbar { padding: 8px 12px; gap: 6px; }
+  .c-toolbar .lbl, .c-toolbar .z-lbl { display: none; }
+  .c-toolbar .btn { min-width: 44px; justify-content: center; font-weight: 700; }
+  .c-wrap { padding: 12px; }
+
+  /* Beskeder: enten listen eller samtalen, i fuld bredde */
+  .chat-sidebar { width: 100%; min-width: 0; border-right: none; }
+  .chat-area { display: none; }
+  .i-samtale .chat-sidebar { display: none; }
+  .i-samtale .chat-area { display: flex; }
+  .i-samtale .topbar { display: none; }
+  .chat-back { display: inline-flex; flex-shrink: 0; }
+  .chat-item { min-height: 60px; }
+
+  /* Tabeller bliver til kort, så rolle og knapper ikke gemmer sig til højre */
+  .tb-kort thead { display: none; }
+  .tb-kort, .tb-kort tbody, .tb-kort tr, .tb-kort td { display: block; }
+  .tb-kort tr { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .tb-kort tr:last-child { border-bottom: none; }
+  .tb-kort td { padding: 4px 0; border: none; }
+  .tb-kort .user-cell-name { overflow-wrap: anywhere; }
+  .tb-kort .rsel { width: 100%; }
+}
+
+/* Del ikke korte ord midt i beskeder */
+.msg-row > div:last-child { min-width: 0; max-width: 85%; }
+.msg-row .msg-bbl { max-width: 100%; width: fit-content; word-break: normal; overflow-wrap: break-word; }
+.msg-row.mine .msg-bbl { margin-left: auto; }
+
+@media (max-width: 768px), (max-height: 500px) {
+  .chat-hdr > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .chat-hdr-av { flex-shrink: 0; }
+}
+@media (max-width: 480px) {
+  .i-samtale .chat-hdr-av { display: none; }
+}
+/* Vendt telefon: alt på én linje, så tegningen får pladsen */
+@media (max-height: 500px) {
+  #sApp .topbar { flex-wrap: nowrap; padding: 6px 12px; }
+  #sApp .tb-r { width: auto; flex-wrap: nowrap; }
+  #sApp .proj-btn small, #sApp .logo small { display: none; }
+  #sApp .proj-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 12px; }
+  .c-toolbar { padding: 4px 12px; }
+  #sApp .st-bar { display: none; }
 }
