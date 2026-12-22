@@ -1,6 +1,6 @@
 // KS System Service Worker — basal offline cache.
 // VIGTIG: Bump CACHE_VERSION ved hver release for at tvinge ny cache.
-const CACHE_VERSION = 'ks-v3';
+const CACHE_VERSION = 'ks-v4';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
