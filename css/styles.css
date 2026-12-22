@@ -2270,3 +2270,9 @@ html[data-font="ordblind"] { font-size-adjust: 0.5; }
   .c-toolbar { padding: 4px 12px; }
   #sApp .st-bar { display: none; }
 }
+
+/* Invitationer */
+.inv-send { justify-content: center; min-height: 48px; text-decoration: none; font-size: calc(15px*var(--fs)); }
+.inv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.inv-row:last-child { border-bottom: none; }
+#rEmail[readonly] { background: var(--surface-2); }
