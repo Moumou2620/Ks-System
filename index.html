@@ -15,6 +15,7 @@
 
 <!-- iOS app icon -->
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
 
@@ -36,7 +37,7 @@
 <!-- LOGIN -->
 <div id="sLogin" class="screen active">
   <div class="login-box">
-    <span class="ll-main">KS</span>
+    <img class="ll-logo" src="./icons/icon.svg" alt="" width="88" height="88">
     <span class="ll-sub">Kvalitetssikring</span>
     <div class="login-card">
       <div class="lc-tabs" id="lTabs" style="display:none">
@@ -62,7 +63,7 @@
       <button class="lc-btn" id="lBtn" onclick="doAuth()">Log ind</button>
       <div id="forgotLink" style="text-align:center;margin-top:-4px"><a onclick="openForgot()" style="color:var(--accent);font-size:calc(13px*var(--fs));cursor:pointer;text-decoration:none;font-weight:500">Glemt adgangskode?</a></div>
       <button class="btn btn-g" style="justify-content:center" onclick="openRead()">Aa Læsning</button>
-      <div id="nyBruger" style="text-align:center;font-size:calc(13px*var(--fs));color:var(--text-2);line-height:1.5">Ny bruger? Du skal have en invitation. Spørg den, der står for KS-systemet.</div>
+      <div id="nyBruger" style="text-align:center;font-size:calc(13px*var(--fs));color:var(--text-2);line-height:1.5">Ny bruger? Du skal have en invitation. Spørg den, der står for systemet.</div>
     </div>
   </div>
 </div>
@@ -70,7 +71,7 @@
 <!-- RESET PASSWORD (når bruger klikker nulstillings-link fra email) -->
 <div id="sReset" class="screen">
   <div class="login-box">
-    <span class="ll-main">KS</span>
+    <img class="ll-logo" src="./icons/icon.svg" alt="" width="88" height="88">
     <span class="ll-sub">Nulstil adgangskode</span>
     <div class="login-card">
       <div style="font-size:calc(13px*var(--fs));color:var(--text-2);text-align:center;margin-bottom:4px">Vælg en ny adgangskode til din konto.</div>
@@ -85,7 +86,7 @@
 <!-- DASHBOARD -->
 <div id="sDash" class="screen">
   <div class="topbar">
-    <div class="logo" onclick="goDash()">KS<small>System</small></div>
+    <div class="logo" onclick="goDash()" title="Til forsiden"><img src="./icons/icon.svg" alt="Til forsiden" width="36" height="36"></div>
     <div class="tb-r">
       <div class="u-chip clickable" onclick="openAccount()" title="Min konto"><div class="u-av" id="dAv"></div><span id="dName"></span><span class="r-pill" id="dRole"></span></div>
       <button class="btn btn-g btn-sm notif-btn" onclick="goChat()">💬 Beskeder<span class="notif-badge" id="msgBadge1"></span></button>
@@ -105,7 +106,7 @@
 <!-- APP -->
 <div id="sApp" class="screen">
   <div class="topbar">
-    <div class="logo" onclick="goDash()">KS<small>System</small></div>
+    <div class="logo" onclick="goDash()" title="Til forsiden"><img src="./icons/icon.svg" alt="Til forsiden" width="36" height="36"></div>
     <span style="color:var(--border);font-size:calc(18px*var(--fs))">›</span>
     <div class="proj-btn" id="appProjBtn" onclick="openProjEdit()"><span id="appProjName">Projekt</span><small id="appProjSub"></small></div>
     <div class="tb-r">
@@ -162,7 +163,7 @@
 <!-- ADMIN PANEL -->
 <div id="sAdmin" class="screen">
   <div class="topbar">
-    <div class="logo" onclick="goDash()">KS<small>System</small></div>
+    <div class="logo" onclick="goDash()" title="Til forsiden"><img src="./icons/icon.svg" alt="Til forsiden" width="36" height="36"></div>
     <span style="color:var(--border);font-size:calc(18px*var(--fs))">›</span>
     <span style="font-size:calc(14px*var(--fs));font-weight:600">⚙️ Administration</span>
     <div class="tb-r">
@@ -188,7 +189,7 @@
 <!-- CHAT -->
 <div id="sChat" class="screen">
   <div class="topbar">
-    <div class="logo" onclick="goDash()">KS<small>System</small></div>
+    <div class="logo" onclick="goDash()" title="Til forsiden"><img src="./icons/icon.svg" alt="Til forsiden" width="36" height="36"></div>
     <span style="color:var(--border);font-size:calc(18px*var(--fs))">›</span>
     <span style="font-size:calc(13px*var(--fs));font-weight:600">💬 Beskeder</span>
     <div class="tb-r">
