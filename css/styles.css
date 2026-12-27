@@ -292,6 +292,9 @@ input, textarea { outline: none; }
   border-radius: var(--r-sm);
   transition: background var(--t-fast);
 }
+.logo { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.logo img { display: block; width: 36px; height: 36px; }
+.ll-logo { display: block; width: 88px; height: 88px; margin: 0 auto 14px; }
 .logo:hover { background: var(--accent-soft); }
 .logo small {
   color: var(--text-3);
