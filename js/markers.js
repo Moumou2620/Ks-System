@@ -27,7 +27,7 @@ function fEl(mode,val,lbl,ico,cnt,sub){
 }
 function bStB(){
   const act=FAGS.filter(f=>CMkrs.some(m=>m.fag===f.id));
-  const pi=A.tP>1?`<span class="ss" style="margin-left:auto;color:var(--accent);font-weight:600">${pgNm(A.cP)} (${A.cP}/${A.tP})</span>`:'';
+  const pi=A.tP>1?`<span class="ss" style="margin-left:auto;color:var(--accent);font-weight:600">${esc(pgNm(A.cP))} (${A.cP}/${A.tP})</span>`:'';
   document.getElementById('stBar').innerHTML=`<span class="ss">Total: ${CMkrs.length}</span>`+
     act.map(f=>`<span class="ss">${fCode(f)} ${f.navn}: ${CMkrs.filter(m=>m.fag===f.id).length}</span>`).join('')+pi;
 }
@@ -97,7 +97,7 @@ function pickPh(){
 
 function rdMPh(){
   document.getElementById('mPhG').innerHTML=A.mPh.map((s,i)=>
-    `<div class="ph-th"><img src="${s}"><button class="ph-del" onclick="delPh(${i})">✕</button></div>`
+    `<div class="ph-th"><img src="${bSrc(s)}"><button class="ph-del" onclick="delPh(${i})">✕</button></div>`
   ).join('');
 }
 function delPh(i){A.mPh.splice(i,1);rdMPh();}
@@ -179,11 +179,11 @@ function openInfo(id){
   document.getElementById('ipT').textContent=`#${m.id} — ${f.emoji} ${f.navn}`;
   const cn=CPrf[m.created_by]||'?';
   const phs=m.photos&&m.photos.length
-    ? `<div><div class="ifl">Fotos (${m.photos.length})</div><div class="iphot">${m.photos.map(p=>`<div class="ipho" onclick="openLb('${p}')"><img src="${p}"></div>`).join('')}</div></div>`
+    ? `<div><div class="ifl">Fotos (${m.photos.length})</div><div class="iphot">${m.photos.map(p=>`<div class="ipho" onclick="openLb(this.firstChild.src)"><img src="${bSrc(p)}"></div>`).join('')}</div></div>`
     : '';
-  const gst=m.godkendt?`<span class="gstamp">✅ Godkendt af ${m.godkendt_af} — ${m.godkendt_dato}</span>`:'';
+  const gst=m.godkendt?`<span class="gstamp">✅ Godkendt af ${esc(m.godkendt_af)} — ${esc(m.godkendt_dato)}</span>`:'';
   stopSpeak();
-  document.getElementById('ipB').innerHTML=`${canSpeak?`<button class="btn btn-g spk" style="justify-content:center" onclick="speakMrk(${m.id},this)">🔊 Læs op</button>`:''}<div><div class="ifl">Faggruppe</div>${fTag(f)}<div style="font-size:calc(13px*var(--fs));color:var(--text-dim);margin-top:3px">${f.desc}</div></div><div><div class="ifl">Status</div>${sTag(s.id)}</div>${gst}<div><div class="ifl">Beskrivelse</div><div class="ifv" style="font-weight:600">${m.title}</div></div>${m.note?`<div><div class="ifl">Bemærkninger</div><div class="ifv" style="font-size:calc(13px*var(--fs));line-height:1.5;color:var(--text-dim)">${m.note}</div></div>`:''}${phs}<div style="display:flex;gap:12px;flex-wrap:wrap">${A.tP>1?`<div><div class="ifl">Side</div><div class="ifv" style="font-size:calc(13px*var(--fs));font-family:var(--font)">${pgNm(m.page_num||1)}</div></div>`:''}<div><div class="ifl">Oprettet af</div><div class="ifv" style="font-size:calc(13px*var(--fs));font-family:var(--font)">${cn}</div></div><div><div class="ifl">Dato</div><div class="ifv" style="font-size:calc(13px*var(--fs));font-family:var(--font)">${new Date(m.created_at).toLocaleDateString('da-DK')}</div></div></div>`;
+  document.getElementById('ipB').innerHTML=`${canSpeak?`<button class="btn btn-g spk" style="justify-content:center" onclick="speakMrk(${m.id},this)">🔊 Læs op</button>`:''}<div><div class="ifl">Faggruppe</div>${fTag(f)}<div style="font-size:calc(13px*var(--fs));color:var(--text-dim);margin-top:3px">${f.desc}</div></div><div><div class="ifl">Status</div>${sTag(s.id)}</div>${gst}<div><div class="ifl">Beskrivelse</div><div class="ifv" style="font-weight:600">${esc(m.title)}</div></div>${m.note?`<div><div class="ifl">Bemærkninger</div><div class="ifv" style="font-size:calc(13px*var(--fs));line-height:1.5;color:var(--text-dim)">${esc(m.note)}</div></div>`:''}${phs}<div style="display:flex;gap:12px;flex-wrap:wrap">${A.tP>1?`<div><div class="ifl">Side</div><div class="ifv" style="font-size:calc(13px*var(--fs));font-family:var(--font)">${esc(pgNm(m.page_num||1))}</div></div>`:''}<div><div class="ifl">Oprettet af</div><div class="ifv" style="font-size:calc(13px*var(--fs));font-family:var(--font)">${esc(cn)}</div></div><div><div class="ifl">Dato</div><div class="ifv" style="font-size:calc(13px*var(--fs));font-family:var(--font)">${new Date(m.created_at).toLocaleDateString('da-DK')}</div></div></div>`;
   const canE=can('edit_any')||(can('edit_own')&&m.created_by===CU.id);
   document.getElementById('ipF').innerHTML=
     (can('approve')&&!m.godkendt?`<button class="btn btn-s btn-sm" onclick="godkend(${m.id})">✅ Godkend</button>`:'')+
@@ -227,10 +227,10 @@ function rdML(){
   }
   const pgs=[...new Set(fil.map(m=>m.page_num||1))].sort((a,b)=>a-b);
   list.innerHTML=pgs.map(pg=>{
-    const lbl=A.tP>1?`<div class="pg-lbl">${pgNm(pg)}</div>`:'';
+    const lbl=A.tP>1?`<div class="pg-lbl">${esc(pgNm(pg))}</div>`:'';
     const cards=fil.filter(m=>(m.page_num||1)===pg).map(m=>{
       const f=gF(m.fag);const s=gS(m.status);const cn=CPrf[m.created_by]||'';
-      return `<div class="mc${A.sM===m.id?' on':''}" onclick="jmpTo(${m.id})"><div class="mc-h"><div class="mc-id">#${m.id}</div>${A.tP>1?`<div class="mc-pg">${pgNm(m.page_num||1)}</div>`:''}</div><div class="mc-tit">${m.title}${m.godkendt?' ✅':''}</div><div class="mc-tags">${fTag(f)}${sTag(s.id)}</div><div class="mc-meta"><span>${new Date(m.created_at).toLocaleDateString('da-DK')}</span>${cn?`<span>👤 ${cn}</span>`:''}</div></div>`;
+      return `<div class="mc${A.sM===m.id?' on':''}" onclick="jmpTo(${m.id})"><div class="mc-h"><div class="mc-id">#${m.id}</div>${A.tP>1?`<div class="mc-pg">${esc(pgNm(m.page_num||1))}</div>`:''}</div><div class="mc-tit">${esc(m.title)}${m.godkendt?' ✅':''}</div><div class="mc-tags">${fTag(f)}${sTag(s.id)}</div><div class="mc-meta"><span>${new Date(m.created_at).toLocaleDateString('da-DK')}</span>${cn?`<span>👤 ${esc(cn)}</span>`:''}</div></div>`;
     }).join('');
     return lbl+cards;
   }).join('');

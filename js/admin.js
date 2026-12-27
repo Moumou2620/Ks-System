@@ -100,7 +100,7 @@ async function renderOverview(){
           const s=gS(m.status);const f=gF(m.fag);const by=CPrf[m.created_by]||'?';
           return `<div class="activity-item">
             ${stSvg(s.id,18)}${fCode(f)}
-            <div class="activity-text"><b>${by}</b> oprettede punkt: ${m.title||'(uden titel)'}</div>
+            <div class="activity-text"><b>${esc(by)}</b> oprettede punkt: ${esc(m.title||'(uden titel)')}</div>
             <div class="activity-time">${fmtD(m.created_at)}</div>
           </div>`;
         }).join(''):'<div class="empty-row">Ingen aktivitet endnu</div>'}
@@ -140,14 +140,14 @@ async function renderUsers(){
             return `<tr onclick="openUserDetail('${u.id}')" style="cursor:pointer">
               <td>
                 <div class="user-cell">
-                  <div class="u-av" style="background:${avc(u.display_name||u.id)}">${ini(u.display_name)}</div>
+                  <div class="u-av" style="background:${avc(u.display_name||u.id)}">${esc(ini(u.display_name))}</div>
                   <div class="user-cell-info">
-                    <div class="user-cell-name">${u.display_name||'(uden navn)'}</div>
+                    <div class="user-cell-name">${esc(u.display_name||'(uden navn)')}</div>
                     <div class="user-cell-email">${u.id.slice(0,8)}...</div>
                   </div>
                 </div>
               </td>
-              <td><span class="r-pill rp-${u.role}">${{admin:'Admin',bruger:'Bruger',gaest:'Gæst'}[u.role]||u.role}</span></td>
+              <td><span class="r-pill rp-${esc(u.role)}">${{admin:'Admin',bruger:'Bruger',gaest:'Gæst'}[u.role]||esc(u.role)}</span></td>
               <td style="color:var(--text-2)">${projCount}</td>
               <td onclick="event.stopPropagation()">
                 ${u.id===CU.id?'Dig selv':!CU.owner?'Kun ejeren kan ændre roller':`<select class="rsel" onchange="chgR('${u.id}',this.value);event.stopPropagation()">
@@ -181,10 +181,10 @@ async function openUserDetail(uid){
   const projList=(access||[]).filter(a=>a.projects);
   document.getElementById('udBody').innerHTML=`
     <div style="display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:4px">
-      <div class="u-av" style="background:${avc(u.display_name||u.id)};width:48px;height:48px;font-size:17px">${ini(u.display_name)}</div>
+      <div class="u-av" style="background:${avc(u.display_name||u.id)};width:48px;height:48px;font-size:17px">${esc(ini(u.display_name))}</div>
       <div>
-        <div style="font-size:calc(16px*var(--fs));font-weight:600">${u.display_name||'(uden navn)'}</div>
-        <div><span class="r-pill rp-${u.role}">${{admin:'Admin',bruger:'Bruger',gaest:'Gæst'}[u.role]}</span></div>
+        <div style="font-size:calc(16px*var(--fs));font-weight:600">${esc(u.display_name||'(uden navn)')}</div>
+        <div><span class="r-pill rp-${esc(u.role)}">${{admin:'Admin',bruger:'Bruger',gaest:'Gæst'}[u.role]}</span></div>
       </div>
     </div>
 
@@ -198,7 +198,7 @@ async function openUserDetail(uid){
       ${u.role==='admin'
         ? '<div style="font-size:calc(13px*var(--fs));color:var(--text-2);padding:8px 10px;background:var(--surface-2);border-radius:var(--r-sm)">Admin har automatisk adgang til alle projekter</div>'
         : (projList.length
-            ? `<div style="display:flex;flex-direction:column;gap:4px">${projList.map(a=>`<div style="padding:8px 10px;background:var(--surface-2);border-radius:var(--r-sm);font-size:calc(13px*var(--fs));display:flex;justify-content:space-between"><span>${a.projects.navn}</span><span class="r-pill rp-${a.role}">${{admin:'Admin',bruger:'Bruger',gaest:'Gæst'}[a.role]}</span></div>`).join('')}</div>`
+            ? `<div style="display:flex;flex-direction:column;gap:4px">${projList.map(a=>`<div style="padding:8px 10px;background:var(--surface-2);border-radius:var(--r-sm);font-size:calc(13px*var(--fs));display:flex;justify-content:space-between"><span>${esc(a.projects.navn)}</span><span class="r-pill rp-${esc(a.role)}">${{admin:'Admin',bruger:'Bruger',gaest:'Gæst'}[a.role]}</span></div>`).join('')}</div>`
             : '<div style="font-size:calc(13px*var(--fs));color:var(--text-3);padding:8px 10px;background:var(--surface-2);border-radius:var(--r-sm)">Har ikke adgang til nogen projekter endnu</div>')}
     </div>
 
@@ -283,8 +283,8 @@ async function renderProjects(){
             return `<tr>
               <td>
                 <div class="user-cell-info">
-                  <div class="user-cell-name">${p.navn}</div>
-                  <div class="user-cell-email">${[p.addr,p.sag].filter(Boolean).join(' · ')||'—'}</div>
+                  <div class="user-cell-name">${esc(p.navn)}</div>
+                  <div class="user-cell-email">${esc([p.addr,p.sag].filter(Boolean).join(' · ')||'—')}</div>
                 </div>
               </td>
               <td style="color:var(--text-2)">${cc.t} <span style="color:var(--text-3);font-size:calc(13px*var(--fs))">(${cc.f} fejl, ${cc.g} godkendt)</span></td>
@@ -294,7 +294,7 @@ async function renderProjects(){
                 <div style="display:flex;flex-wrap:wrap;gap:6px">
                   <button class="btn btn-g btn-xs" onclick="openAcc('${p.id}')" title="Adgang">👥 Adgang</button>
                   <button class="btn btn-g btn-xs" onclick="openProj('${p.id}')" title="Åbn">📂 Åbn</button>
-                  <button class="btn btn-d btn-xs" onclick="delProjFromAdmin('${p.id}','${(p.navn||'').replace(/'/g,'\\\'')}')" title="Slet">🗑️ Slet</button>
+                  <button class="btn btn-d btn-xs" data-navn="${esc(p.navn)}" onclick="delProjFromAdmin('${p.id}',this.dataset.navn)" title="Slet">🗑️ Slet</button>
                 </div>
               </td>
             </tr>`;
@@ -347,11 +347,11 @@ async function renderSystem(){
       <div class="data-card">
         <div class="info-row">
           <span class="info-row-label">Navn</span>
-          <span class="info-row-value">${CU.display_name}</span>
+          <span class="info-row-value">${esc(CU.display_name)}</span>
         </div>
         <div class="info-row">
           <span class="info-row-label">Email</span>
-          <span class="info-row-value">${CU.email}</span>
+          <span class="info-row-value">${esc(CU.email)}</span>
         </div>
         <div class="info-row">
           <span class="info-row-label">Rolle</span>

@@ -1,4 +1,8 @@
 // ── HELPERS ──
+// SIKKERHED: al tekst fra brugere skal gennem esc(), før den sættes ind i siden,
+// og billeder gennem bSrc(). Ellers kan en besked eller et navn køre kode hos andre.
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bSrc=u=>/^(data:image\/|https:\/\/)/i.test(u||'')?esc(u):'';
 const gF=id=>FAGS.find(f=>f.id===id)||FAGS[FAGS.length-1];
 const gS=id=>STS.find(s=>s.id===id)||STS[0];
 const h2r=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];

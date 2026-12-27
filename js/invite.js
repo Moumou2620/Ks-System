@@ -1,7 +1,6 @@
 // ── INVITATIONER ──
 // Ejeren skriver en mail og får et personligt link. Personen vælger selv navn og kode.
 // Reglerne håndhæves i databasen (database/invitation.sql).
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let _inv=null;      // den invitation, der vises i vinduet
 let _invKode=null;  // koden fra linket, når man selv er inviteret
 

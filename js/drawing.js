@@ -60,7 +60,7 @@ async function loadPlan(){
     }else{
       const r=await fetch(src);data=await r.arrayBuffer();
     }
-    A.pdfd=await pdfjs.getDocument({data}).promise;
+    A.pdfd=await pdfjs.getDocument({data,isEvalSupported:false}).promise;
     A.tP=A.pdfd.numPages;A.cP=1;
     bPgT();await rdPdf(1);
   }else{
@@ -101,7 +101,7 @@ function bPgT(){
     const c=CMkrs.filter(m=>(m.page_num||1)===i&&m.status==='fejl').length;
     const t=document.createElement('div');
     t.className='ptab'+(i===A.cP?' on':'');
-    t.innerHTML=`<div class="ptab-lbl">${pgNm(i)}${c?`<span class="tbadge" title="Fejl og mangler">! ${c}</span>`:''}</div>${can('rename')?`<div class="ren-btn" onclick="openRen(event,${i})">✏️</div>`:''}`;
+    t.innerHTML=`<div class="ptab-lbl">${esc(pgNm(i))}${c?`<span class="tbadge" title="Fejl og mangler">! ${c}</span>`:''}</div>${can('rename')?`<div class="ren-btn" onclick="openRen(event,${i})">✏️</div>`:''}`;
     t.querySelector('.ptab-lbl').onclick=()=>swPg(i);
     bar.appendChild(t);
   }

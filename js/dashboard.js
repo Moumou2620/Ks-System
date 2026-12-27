@@ -63,7 +63,7 @@ async function loadProjs(){
     const af=p.created_by&&p.created_by!==CU.id?CPrf[p.created_by]:'';
     return `<div class="proj-card" onclick="openProj('${p.id}')">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
-        <div><div class="pc-name">${p.navn}</div>${p.addr?`<div class="pc-sub">${p.addr}</div>`:''}${p.sag?`<div class="pc-sag">${p.sag}</div>`:''}${af?`<div class="pc-sub">👤 Oprettet af ${esc(af)}</div>`:''}</div>
+        <div><div class="pc-name">${esc(p.navn)}</div>${p.addr?`<div class="pc-sub">${esc(p.addr)}</div>`:''}${p.sag?`<div class="pc-sag">${esc(p.sag)}</div>`:''}${af?`<div class="pc-sub">👤 Oprettet af ${esc(af)}</div>`:''}</div>
         <span class="r-pill rp-${r}" style="flex-shrink:0">${{admin:'Admin',bruger:'Bruger',gaest:'Gæst'}[r]}</span>
       </div>
       <div class="pc-stats"><span class="pc-stat">${stSvg('fejl',18)}${c.f} fejl</span><span class="pc-stat">${stSvg('godkendt',18)}${c.g} godkendt</span><span class="pc-stat">${c.t} i alt</span></div>

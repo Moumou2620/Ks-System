@@ -83,7 +83,7 @@ async function bChatList(){
     html+=projs.map(p=>{
       const last=plm[p.id];
       const isOn=actCT==='project'&&actCId===p.id;
-      return `<div class="chat-item${isOn?' on':''}" onclick="openPC('${p.id}','${p.navn.replace(/'/g,"\\'")}')"><div class="chat-item-av" style="background:${avc(p.id)}">🏗️</div><div class="chat-item-info"><div class="chat-item-name">${p.navn}</div><div class="chat-item-last">${last?(last.image_url?'📷 Billede':last.message):'Ingen beskeder endnu'}</div></div>${last?`<div style="font-size:calc(13px*var(--fs));color:var(--text-dim);flex-shrink:0">${fmtD(last.created_at)}</div>`:''}</div>`;
+      return `<div class="chat-item${isOn?' on':''}" data-navn="${esc(p.navn)}" onclick="openPC('${p.id}',this.dataset.navn)"><div class="chat-item-av" style="background:${avc(p.id)}">🏗️</div><div class="chat-item-info"><div class="chat-item-name">${esc(p.navn)}</div><div class="chat-item-last">${last?(last.image_url?'📷 Billede':esc(last.message)):'Ingen beskeder endnu'}</div></div>${last?`<div style="font-size:calc(13px*var(--fs));color:var(--text-dim);flex-shrink:0">${fmtD(last.created_at)}</div>`:''}</div>`;
     }).join('');
   }
   if(others.length){
@@ -92,7 +92,7 @@ async function bChatList(){
       const last=dlm[u.id];
       const ur=unread[u.id]||0;
       const isOn=actCT==='direct'&&actCId===u.id;
-      return `<div class="chat-item${isOn?' on':''}" onclick="openDC('${u.id}')"><div class="chat-item-av" style="background:${avc(u.display_name)}">${ini(u.display_name)}</div><div class="chat-item-info"><div class="chat-item-name">${u.display_name}</div><div class="chat-item-last" style="${ur?'color:var(--text);font-weight:600':''}">${last?(last.image_url?'📷 Billede':last.message):'Skriv en besked...'}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">${last?`<div style="font-size:calc(13px*var(--fs));color:var(--text-dim)">${fmtD(last.created_at)}</div>`:''} ${ur?`<div class="chat-unread">${ur}</div>`:''}</div></div>`;
+      return `<div class="chat-item${isOn?' on':''}" onclick="openDC('${u.id}')"><div class="chat-item-av" style="background:${avc(u.display_name||u.id)}">${esc(ini(u.display_name))}</div><div class="chat-item-info"><div class="chat-item-name">${esc(u.display_name)}</div><div class="chat-item-last" style="${ur?'color:var(--text);font-weight:600':''}">${last?(last.image_url?'📷 Billede':esc(last.message)):'Skriv en besked...'}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">${last?`<div style="font-size:calc(13px*var(--fs));color:var(--text-dim)">${fmtD(last.created_at)}</div>`:''} ${ur?`<div class="chat-unread">${ur}</div>`:''}</div></div>`;
     }).join('');
   }
   if(!html)html='<div style="padding:20px;text-align:center;color:var(--text-dim);font-size:calc(13px*var(--fs))">Ingen samtaler endnu.</div>';
@@ -110,7 +110,7 @@ function lukSamtale(){
 function rdChatHdr(avTxt,avBg,name,sub){
   document.getElementById('sChat').classList.add('i-samtale');
   document.getElementById('chatArea').innerHTML=`
-    <div class="chat-hdr"><button class="btn btn-g chat-back" onclick="lukSamtale()">← Samtaler</button><div class="chat-hdr-av" style="background:${avBg}">${avTxt}</div><div><div class="chat-hdr-name">${name}</div><div class="chat-hdr-sub">${sub}</div></div></div>
+    <div class="chat-hdr"><button class="btn btn-g chat-back" onclick="lukSamtale()">← Samtaler</button><div class="chat-hdr-av" style="background:${avBg}">${esc(avTxt)}</div><div><div class="chat-hdr-name">${esc(name)}</div><div class="chat-hdr-sub">${esc(sub)}</div></div></div>
     <div class="chat-msgs" id="chatMsgs"></div>
     <div class="img-preview-bar" id="imgPrev" style="display:none"></div>
     <div class="chat-inp-area">
@@ -188,11 +188,11 @@ function msgHTML(m,isDM){
   const nm=mine?'Du':(CPrf[m.sender_id]||'Bruger');
   const bg=avc(CPrf[m.sender_id]||m.sender_id||'x');
   const av=ini(CPrf[m.sender_id]||'?');
-  const img=m.image_url?`<img src="${m.image_url}" class="msg-img" onclick="openLb('${m.image_url}')">`:'' ;
-  const txt=m.message?`<div class="msg-txt">${m.message}</div>`:'';
+  const img=m.image_url?`<img src="${bSrc(m.image_url)}" class="msg-img" onclick="openLb(this.src)">`:'' ;
+  const txt=m.message?`<div class="msg-txt">${esc(m.message)}</div>`:'';
   return `<div class="msg-row${mine?' mine':''}">
-    ${!mine?`<div class="msg-av" style="background:${bg}">${av}</div>`:''}
-    <div>${!mine&&!isDM?`<div class="msg-sender">${nm}</div>`:''}
+    ${!mine?`<div class="msg-av" style="background:${bg}">${esc(av)}</div>`:''}
+    <div>${!mine&&!isDM?`<div class="msg-sender">${esc(nm)}</div>`:''}
       <div class="msg-bbl${mine?' mine':' other'}">${txt}${img}</div>
       <div class="msg-time">${fmtD(m.created_at)}${canSpeak&&m.message?`<button class="spk" onclick="speakMsg(this)">🔊 Læs op</button>`:''}</div>
     </div>
@@ -212,7 +212,7 @@ function rdImgPrev(){
   if(!cPendImgs.length){el.style.display='none';return;}
   el.style.display='flex';
   el.innerHTML=cPendImgs.map((s,i)=>
-    `<div class="img-prev-item"><img src="${s}"><button class="img-prev-del" onclick="delCI(${i})">✕</button></div>`
+    `<div class="img-prev-item"><img src="${bSrc(s)}"><button class="img-prev-del" onclick="delCI(${i})">✕</button></div>`
   ).join('');
 }
 function delCI(i){cPendImgs.splice(i,1);rdImgPrev();}

@@ -86,7 +86,7 @@ async function openAcc(pid){
     ? '<div style="font-size:calc(13px*var(--fs));color:var(--text-dim);padding:8px">Ingen andre brugere.</div>'
     : others.map(u=>{
         const cur=am[u.id]||'';const chk=!!cur;
-        return `<div class="acc-item"><input type="checkbox" id="ac_${u.id}" ${chk?'checked':''} onchange="updAcc('${u.id}')"><label for="ac_${u.id}" style="font-size:calc(13px*var(--fs));cursor:pointer;flex:1">${u.display_name}</label><select class="acc-rsel" id="acr_${u.id}" ${!chk?'disabled':''}><option value="bruger" ${cur==='bruger'?'selected':''}>Bruger</option><option value="gaest" ${cur==='gaest'?'selected':''}>Gæst</option>${CU.owner||cur==='admin'?`<option value="admin" ${cur==='admin'?'selected':''}>Admin</option>`:''}</select></div>`;
+        return `<div class="acc-item"><input type="checkbox" id="ac_${u.id}" ${chk?'checked':''} onchange="updAcc('${u.id}')"><label for="ac_${u.id}" style="font-size:calc(13px*var(--fs));cursor:pointer;flex:1">${esc(u.display_name)}</label><select class="acc-rsel" id="acr_${u.id}" ${!chk?'disabled':''}><option value="bruger" ${cur==='bruger'?'selected':''}>Bruger</option><option value="gaest" ${cur==='gaest'?'selected':''}>Gæst</option>${CU.owner||cur==='admin'?`<option value="admin" ${cur==='admin'?'selected':''}>Admin</option>`:''}</select></div>`;
       }).join('');
   document.getElementById('accInv').style.display=CU.owner?'':'none';
   document.getElementById('accModal').classList.add('open');
@@ -157,7 +157,7 @@ function updAppBar(){
 async function openAdmin(){
   const {data:pr}=await sb.from('profiles').select('*');
   document.getElementById('ausT').innerHTML=`<thead><tr><th>Navn</th><th>Rolle</th></tr></thead><tbody>`+
-    (pr||[]).map(u=>`<tr><td>${u.display_name||'?'}</td><td><select class="rsel" onchange="chgR('${u.id}',this.value)"><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option><option value="bruger" ${u.role==='bruger'?'selected':''}>Bruger</option><option value="gaest" ${u.role==='gaest'?'selected':''}>Gæst</option></select></td></tr>`).join('')+
+    (pr||[]).map(u=>`<tr><td>${esc(u.display_name||'?')}</td><td><select class="rsel" onchange="chgR('${u.id}',this.value)"><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option><option value="bruger" ${u.role==='bruger'?'selected':''}>Bruger</option><option value="gaest" ${u.role==='gaest'?'selected':''}>Gæst</option></select></td></tr>`).join('')+
     '</tbody>';
   document.getElementById('adminModal').classList.add('open');
 }

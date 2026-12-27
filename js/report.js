@@ -29,7 +29,7 @@ function bRPG(){
   if(A.tP<=1)return;
   document.getElementById('rPG').innerHTML=Array.from({length:A.tP},(_,i)=>{
     const p=i+1;const c=A.rP.has(p);
-    return `<label class="ci${c?' on':''}" id="rp_${p}"><input type="checkbox" ${c?'checked':''} onchange="tRP(${p},this.checked)">📄 ${pgNm(p)}<span style="margin-left:auto;font-size:calc(13px*var(--fs))">${CMkrs.filter(m=>(m.page_num||1)===p).length}</span></label>`;
+    return `<label class="ci${c?' on':''}" id="rp_${p}"><input type="checkbox" ${c?'checked':''} onchange="tRP(${p},this.checked)">📄 ${esc(pgNm(p))}<span style="margin-left:auto;font-size:calc(13px*var(--fs))">${CMkrs.filter(m=>(m.page_num||1)===p).length}</span></label>`;
   }).join('');
 }
 
