@@ -1,6 +1,6 @@
 // KS System Service Worker — basal offline cache.
 // VIGTIG: Bump CACHE_VERSION ved hver release for at tvinge ny cache.
-const CACHE_VERSION = 'ks-v8';
+const CACHE_VERSION = 'ks-v9';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -41,8 +41,9 @@ const RUNTIME_HOSTS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
+    // 'reload' springer browserens egen kopi over, så en ny version aldrig gemmer gamle filer
     caches.open(STATIC_CACHE)
-      .then(cache => cache.addAll(APP_SHELL).catch(err => {
+      .then(cache => cache.addAll(APP_SHELL.map(u => new Request(u, { cache: 'reload' }))).catch(err => {
         console.warn('SW: addAll partial failure:', err);
       }))
       .then(() => self.skipWaiting())
