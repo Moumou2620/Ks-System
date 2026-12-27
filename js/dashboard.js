@@ -18,6 +18,7 @@ async function showDash(){
 
 function goDash(){
   CP=null;CMkrs=[];A.pdfd=null;
+  stopChatSub();actCT=null;actCId=null;
   showDash();
 }
 

@@ -24,8 +24,19 @@ function updMsgBadge(){
   });
 }
 
+// Kun én chat lytter ad gangen, så beskeder ikke havner i den forkerte samtale.
+// Navnet får et nummer, så en chat kan åbnes igen, før den gamle er helt lukket.
+let CChatSub=null,CSubNr=0;
+function stopChatSub(){
+  if(!CChatSub)return;
+  const s=CChatSub;CChatSub=null;
+  CSubs=CSubs.filter(x=>x!==s);
+  sb.removeChannel(s);
+}
+
 function subGlobal(){
-  const sub=sb.channel('gdm_'+CU.id)
+  if(CSubs.some(s=>s.erGlobal))return;
+  const sub=sb.channel('gdm_'+CU.id+'_'+(++CSubNr))
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages',filter:`receiver_id=eq.${CU.id}`},payload=>{
       if(actCT==='direct'&&actCId===payload.new.sender_id)return;
       unread[payload.new.sender_id]=(unread[payload.new.sender_id]||0)+1;
@@ -35,6 +46,7 @@ function subGlobal(){
         new Notification('Ny besked fra '+nm,{body:payload.new.message||'📷 Billede'});
       }
     }).subscribe();
+  sub.erGlobal=true;
   CSubs.push(sub);
 }
 
@@ -89,7 +101,7 @@ async function bChatList(){
 
 // På mobil vises enten listen eller én samtale
 function lukSamtale(){
-  actCT=null;actCId=null;
+  stopChatSub();actCT=null;actCId=null;
   document.getElementById('sChat').classList.remove('i-samtale');
   document.getElementById('chatArea').innerHTML='<div class="no-chat"><div style="font-size:48px;opacity:.2">💬</div><div style="font-size:calc(13px*var(--fs))">Vælg en samtale</div></div>';
   document.querySelectorAll('.chat-item.on').forEach(e=>e.classList.remove('on'));
@@ -110,39 +122,48 @@ function rdChatHdr(avTxt,avBg,name,sub){
 
 async function openPC(pid,pname){
   actCT='project';actCId=pid;cPendImgs=[];
-  CSubs.filter(s=>s.topic&&s.topic.startsWith('proj_')||s.topic&&s.topic.startsWith('dm_')).forEach(s=>s.unsubscribe());
+  stopChatSub();
   bChatList();
   rdChatHdr('🏗️',avc(pid),pname,'Holdchat for projektet');
   const {data}=await sb.from('project_messages').select('*').eq('project_id',pid).order('created_at',{ascending:true});
+  if(actCT!=='project'||actCId!==pid)return;
+  stopChatSub();
   rdMsgs(data||[],false);
-  const sub=sb.channel('proj_'+pid)
+  const sub=sb.channel('proj_'+pid+'_'+(++CSubNr))
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'project_messages',filter:`project_id=eq.${pid}`},pl=>{
+      if(CChatSub!==sub)return;
       if(pl.new.sender_id!==CU.id)appMsg(pl.new,false);
       bChatList();
     }).subscribe();
-  CSubs.push(sub);
+  CChatSub=sub;CSubs.push(sub);
 }
 
 async function openDC(uid){
   actCT='direct';actCId=uid;cPendImgs=[];
+  stopChatSub();
   await sb.from('direct_messages').update({is_read:true}).eq('sender_id',uid).eq('receiver_id',CU.id).eq('is_read',false);
-  delete unread[uid];updMsgBadge();bChatList();
+  delete unread[uid];updMsgBadge();
+  if(actCT!=='direct'||actCId!==uid)return;
+  bChatList();
   const u=AllProf.find(p=>p.id===uid);
   rdChatHdr(ini(u?.display_name||'?'),avc(u?.display_name||uid),u?.display_name||'Bruger','Direkte besked');
   const {data}=await sb.from('direct_messages').select('*')
     .or(`and(sender_id.eq.${CU.id},receiver_id.eq.${uid}),and(sender_id.eq.${uid},receiver_id.eq.${CU.id})`)
     .order('created_at',{ascending:true});
+  if(actCT!=='direct'||actCId!==uid)return;
+  stopChatSub();
   rdMsgs(data||[],true);
-  const sub=sb.channel('dm_'+CU.id+'_'+uid)
+  const sub=sb.channel('dm_'+CU.id+'_'+uid+'_'+(++CSubNr))
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},pl=>{
+      if(CChatSub!==sub)return;
       const m=pl.new;
       if(((m.sender_id===uid&&m.receiver_id===CU.id)||(m.sender_id===CU.id&&m.receiver_id===uid))&&m.sender_id!==CU.id){
         appMsg(m,true);
-        sb.from('direct_messages').update({is_read:true}).eq('id',m.id);
+        sb.from('direct_messages').update({is_read:true}).eq('id',m.id).then(()=>{});
         bChatList();
       }
     }).subscribe();
-  CSubs.push(sub);
+  CChatSub=sub;CSubs.push(sub);
 }
 
 function rdMsgs(msgs,isDM){
