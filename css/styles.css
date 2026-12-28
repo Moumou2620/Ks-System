@@ -416,6 +416,22 @@ input, textarea { outline: none; }
 }
 .notif-badge.show { display: flex; }
 
+.push-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.push-bar .push-txt { flex: 1 1 240px; }
+.push-txt { font-size: calc(15px * var(--fs)); line-height: 1.5; }
+.push-kn { display: flex; flex-wrap: wrap; gap: 8px; }
+
 /* ============================================================
    DASHBOARD
    ============================================================ */
