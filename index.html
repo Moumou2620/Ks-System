@@ -44,10 +44,12 @@
         <div class="lc-tab active" id="tabLogin" onclick="switchTab('login')">Log ind</div>
         <div class="lc-tab" id="tabReg" onclick="switchTab('register')">Opret konto</div>
       </div>
+      <form id="lForm" style="display:contents" onsubmit="event.preventDefault();doAuth()">
       <div id="loginFields">
         <div style="display:flex;flex-direction:column;gap:12px">
-          <div class="lc-field"><label class="lc-label">Email</label><input class="lc-input" id="lEmail" type="email" placeholder="din@email.dk" autocomplete="email"></div>
-          <div class="lc-field"><label class="lc-label">Adgangskode</label><input class="lc-input" id="lPass" type="password" placeholder="adgangskode"></div>
+          <div class="lc-field"><label class="lc-label">Email</label><input class="lc-input" id="lEmail" name="username" type="email" placeholder="din@email.dk" autocomplete="username"></div>
+          <div class="lc-field"><label class="lc-label">Adgangskode</label><input class="lc-input" id="lPass" name="password" type="password" placeholder="adgangskode" autocomplete="current-password"></div>
+          <label class="husk"><input type="checkbox" id="lHusk" checked><span>Husk mig</span></label>
         </div>
       </div>
       <div id="regFields" style="display:none">
@@ -60,7 +62,8 @@
         </div>
       </div>
       <div class="lc-msg" id="lMsg"></div>
-      <button class="lc-btn" id="lBtn" onclick="doAuth()">Log ind</button>
+      <button class="lc-btn" id="lBtn" type="submit">Log ind</button>
+      </form>
       <div id="forgotLink" style="text-align:center;margin-top:-4px"><a onclick="openForgot()" style="color:var(--accent);font-size:calc(13px*var(--fs));cursor:pointer;text-decoration:none;font-weight:500">Glemt adgangskode?</a></div>
       <button class="btn btn-g" style="justify-content:center" onclick="openRead()">Aa Læsning</button>
       <div id="nyBruger" style="text-align:center;font-size:calc(13px*var(--fs));color:var(--text-2);line-height:1.5">Ny bruger? Du skal have en invitation. Spørg den, der står for systemet.</div>
