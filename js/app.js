@@ -34,10 +34,10 @@ function initMobil(){
 async function initApp(){
   initMobil();
   // Wire up keyboard listeners
-  const lPass=document.getElementById('lPass');
   const lEmail=document.getElementById('lEmail');
-  if(lPass)lPass.addEventListener('keydown',e=>{if(e.key==='Enter')doAuth();});
-  if(lEmail)lEmail.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lPass').focus();});
+  document.getElementById('lHusk').checked=huskMig();
+  lEmail.value=localStorage.getItem('huskMail')||'';
+  if(lEmail)lEmail.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('lPass').focus();}});
   const renInp=document.getElementById('renInp');
   if(renInp)renInp.addEventListener('keydown',e=>{if(e.key==='Enter')saveRen();});
 
@@ -58,6 +58,7 @@ async function initApp(){
     if(await loadProf(session.user))showDash();
   }else{
     showScr('sLogin');
+    fjernPush(); // ingen er logget ind: enheden skal ikke få den forriges beskeder
   }
   sb.auth.onAuthStateChange(async(ev,s)=>{
     // Kommer også, når man vender tilbage til appen. Er man allerede inde, skal man blive, hvor man er.

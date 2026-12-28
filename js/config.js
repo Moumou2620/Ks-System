@@ -1,7 +1,16 @@
 // ── SUPABASE CONFIG ──
 const SB_URL='https://oiumrheethkalyohvjvr.supabase.co';
 const SB_KEY='sb_publishable_DWyEFCtPZZyPkqgJnXF-ZQ_ItUHSsRb';
-const sb=supabase.createClient(SB_URL,SB_KEY);
+
+// "Husk mig": med flueben bliver man logget ind, uden glemmes login, når appen lukkes.
+// Adgangskoden gemmes aldrig her. Det klarer telefonens egen kodehusker.
+const huskMig=()=>localStorage.getItem('huskMig')!=='0';
+const loginLager={
+  getItem:k=>sessionStorage.getItem(k)??localStorage.getItem(k),
+  setItem:(k,v)=>{const h=huskMig();(h?localStorage:sessionStorage).setItem(k,v);(h?sessionStorage:localStorage).removeItem(k);},
+  removeItem:k=>{sessionStorage.removeItem(k);localStorage.removeItem(k);}
+};
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storage:loginLager}});
 
 // ── FAGGRUPPER ──
 const FAGS=[

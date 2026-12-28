@@ -28,11 +28,15 @@ async function doAuth(){
       const em=document.getElementById('lEmail').value.trim();
       const pw=document.getElementById('lPass').value;
       if(!em||!pw){showLMsg('Udfyld begge felter.');btn.disabled=false;btn.textContent='Log ind';return;}
+      const husk=document.getElementById('lHusk').checked;
+      localStorage.setItem('huskMig',husk?'1':'0');
       const {data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
       if(error){
         showLMsg(error.message==='Invalid login credentials'?'Forkert email eller adgangskode':error.message);
         btn.disabled=false;btn.textContent='Log ind';return;
       }
+      if(husk)localStorage.setItem('huskMail',em);else localStorage.removeItem('huskMail');
+      document.getElementById('lPass').value='';
       const ok=await loadProf(data.user);
       btn.disabled=false;btn.textContent='Log ind';
       if(ok)showDash();
