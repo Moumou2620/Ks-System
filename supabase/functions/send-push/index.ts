@@ -96,11 +96,11 @@ async function sendTil(e, tekst, nk) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
-    const token = (req.headers.get('Authorization') || '').replace(/^Bearer /i, '');
-    const { data: { user } } = await db.auth.getUser(token);
+    // Loginbeviset ligger i selve kaldet, da Supabase' egen port kun er sikker på at kende den gamle type
+    const { type, id, token } = await req.json();
+    const { data: { user } } = token ? await db.auth.getUser(String(token)) : { data: { user: null } };
     if (!user) return svar({ fejl: 'Ikke logget ind' }, 401);
 
-    const { type, id } = await req.json();
     const nk = await noegler();
     if (type === 'noegle') return svar({ noegle: nk.offentlig });
     if ((type !== 'direct' && type !== 'project') || !id) return svar({ fejl: 'Forkert kald' }, 400);
