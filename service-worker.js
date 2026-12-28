@@ -1,6 +1,6 @@
 // KS System Service Worker — basal offline cache.
 // VIGTIG: Bump CACHE_VERSION ved hver release for at tvinge ny cache.
-const CACHE_VERSION = 'ks-v9';
+const CACHE_VERSION = 'ks-v10';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -24,6 +24,7 @@ const APP_SHELL = [
   './js/admin.js',
   './js/invite.js',
   './js/account.js',
+  './js/push.js',
   './js/app.js',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -102,4 +103,31 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(req).catch(() => caches.match(req))
   );
+});
+
+// ── PUSH ──
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data.json(); } catch (e) {}
+  // Der skal altid vises noget, ellers lukker iPhone for notifikationer
+  event.waitUntil(self.registration.showNotification(d.titel || 'KS System', {
+    body: d.tekst || 'Du har fået en ny besked',
+    icon: './icons/icon-192.png',
+    tag: d.besked,
+    data: { type: d.type, id: d.id }
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const chat = event.notification.data || {};
+  event.waitUntil((async () => {
+    const vinduer = await self.clients.matchAll({ type: 'window' });
+    if (vinduer.length) {
+      const v = vinduer.find(w => w.focused) || vinduer[0];
+      v.postMessage({ chat });
+      return v.focus();
+    }
+    return self.clients.openWindow('./index.html' + (chat.id ? `#chat=${chat.type}:${chat.id}` : ''));
+  })());
 });

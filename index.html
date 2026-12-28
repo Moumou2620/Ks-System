@@ -99,6 +99,7 @@
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:0">
       <div><div class="dash-title">Mine projekter</div><div style="font-size:calc(13px*var(--fs));color:var(--text-dim);margin-top:3px" id="dSub"></div></div>
     </div>
+    <div class="push-bar" id="pushBar" style="display:none"></div>
     <div class="proj-grid" id="projGrid"><div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-dim)"><div class="spinner" style="margin:0 auto 12px"></div>Indlæser...</div></div>
   </div>
 </div>
@@ -356,6 +357,9 @@
       <div class="fg"><label class="fl">Vist navn</label><input type="text" class="inp" id="accName"></div>
       <div class="fg"><label class="fl">Email</label><input type="email" class="inp" id="accEmail" disabled style="opacity:.6"></div>
       <div class="sdiv"></div>
+      <div style="font-size:calc(13px*var(--fs));font-weight:600;color:var(--text-2);">Notifikationer</div>
+      <div id="pushAcc" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"></div>
+      <div class="sdiv"></div>
       <div style="font-size:calc(13px*var(--fs));font-weight:600;color:var(--text-2);">Skift adgangskode</div>
       <div class="fg"><label class="fl">Ny adgangskode</label><input type="password" class="inp" id="accPw1" placeholder="mindst 6 tegn — lad være blank hvis du ikke vil ændre den"></div>
       <div class="fg"><label class="fl">Bekræft ny adgangskode</label><input type="password" class="inp" id="accPw2" placeholder="skriv den igen"></div>
@@ -394,6 +398,7 @@
 <script src="./js/admin.js"></script>
 <script src="./js/invite.js"></script>
 <script src="./js/account.js"></script>
+<script src="./js/push.js"></script>
 <script src="./js/app.js"></script>
 </body>
 </html>
