@@ -14,6 +14,8 @@ async function showDash(){
   await loadProjs();
   await loadUnread();
   subGlobal();
+  initPush();
+  tjekPushLink();
 }
 
 function goDash(){

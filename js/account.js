@@ -60,6 +60,7 @@ function openAccount(){
   document.getElementById('accPw1').value='';
   document.getElementById('accPw2').value='';
   document.getElementById('accMsg').className='lc-msg';
+  rdPush();
   document.getElementById('accountModal').classList.add('open');
 }
 

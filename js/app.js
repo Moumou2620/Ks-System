@@ -60,12 +60,10 @@ async function initApp(){
     showScr('sLogin');
   }
   sb.auth.onAuthStateChange(async(ev,s)=>{
-    if(ev==='SIGNED_IN'&&s){if(await loadProf(s.user))showDash();}
+    // Kommer også, når man vender tilbage til appen. Er man allerede inde, skal man blive, hvor man er.
+    if(ev==='SIGNED_IN'&&s&&CU?.id!==s.user.id){if(await loadProf(s.user))showDash();}
     else if(ev==='SIGNED_OUT'){showScr('sLogin');}
   });
-  if('Notification' in window&&Notification.permission==='default'){
-    Notification.requestPermission();
-  }
 }
 
 // Start når DOM er klar

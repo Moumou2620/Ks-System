@@ -81,6 +81,7 @@ async function chkOwner(){
 
 async function doLogout(){
   CSubs.forEach(s=>sb.removeChannel(s));CSubs=[];CChatSub=null;actCT=null;actCId=null;
+  await fjernPush();
   await sb.auth.signOut();
   CU=null;CP=null;CMkrs=[];
   showScr('sLogin');

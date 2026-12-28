@@ -40,11 +40,7 @@ function subGlobal(){
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages',filter:`receiver_id=eq.${CU.id}`},payload=>{
       if(actCT==='direct'&&actCId===payload.new.sender_id)return;
       unread[payload.new.sender_id]=(unread[payload.new.sender_id]||0)+1;
-      updMsgBadge();
-      if('Notification' in window&&Notification.permission==='granted'){
-        const nm=CPrf[payload.new.sender_id]||'En bruger';
-        new Notification('Ny besked fra '+nm,{body:payload.new.message||'📷 Billede'});
-      }
+      updMsgBadge(); // selve notifikationen kommer som push (js/push.js)
     }).subscribe();
   sub.erGlobal=true;
   CSubs.push(sub);
@@ -226,20 +222,20 @@ async function sendMsg(){
   if(actCT==='project'){
     if(txt){
       const r=await sb.from('project_messages').insert({project_id:actCId,sender_id:CU.id,message:txt}).select().single();
-      if(gemt(r,'Beskeden blev ikke sendt.'))appMsg(r.data,false);
+      if(gemt(r,'Beskeden blev ikke sendt.')){appMsg(r.data,false);sendPush('project',r.data.id);}
     }
     for(const img of imgs){
       const r=await sb.from('project_messages').insert({project_id:actCId,sender_id:CU.id,message:'',image_url:img}).select().single();
-      if(gemt(r,'Beskeden blev ikke sendt.'))appMsg(r.data,false);
+      if(gemt(r,'Beskeden blev ikke sendt.')){appMsg(r.data,false);sendPush('project',r.data.id);}
     }
   }else if(actCT==='direct'){
     if(txt){
       const r=await sb.from('direct_messages').insert({sender_id:CU.id,receiver_id:actCId,message:txt}).select().single();
-      if(gemt(r,'Beskeden blev ikke sendt.'))appMsg(r.data,true);
+      if(gemt(r,'Beskeden blev ikke sendt.')){appMsg(r.data,true);sendPush('direct',r.data.id);}
     }
     for(const img of imgs){
       const r=await sb.from('direct_messages').insert({sender_id:CU.id,receiver_id:actCId,message:'',image_url:img}).select().single();
-      if(gemt(r,'Beskeden blev ikke sendt.'))appMsg(r.data,true);
+      if(gemt(r,'Beskeden blev ikke sendt.')){appMsg(r.data,true);sendPush('direct',r.data.id);}
     }
   }
   bChatList();
